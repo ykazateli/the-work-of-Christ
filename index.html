@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Урок | Указатели</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Comic Neue', 'Comic Sans MS', sans-serif;
+            background: #b48a62;
+            background-image: radial-gradient(circle at 10% 20%, rgba(218, 178, 115, 0.08) 0%, rgba(0,0,0,0) 50%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 900px;
+            width: 100%;
+            background: #fff6e8;
+            border-radius: 48px;
+            box-shadow: 0 20px 35px rgba(100, 70, 30, 0.15);
+            padding: 25px 25px 30px;
+            border: 1px solid #f0dbb4;
+            text-align: center;
+        }
+
+        /* Шапка */
+        .header {
+            margin-bottom: 15px;
+        }
+
+        .header .studio-link {
+            display: inline-block;
+            font-size: 1rem;
+            color: #4A90D9;
+            text-decoration: none;
+            font-weight: 500;
+            border-bottom: 1px solid #4A90D9;
+            padding-bottom: 2px;
+            transition: 0.2s;
+        }
+
+        .header .studio-link:hover {
+            color: #2c6aa0;
+            border-bottom-color: #2c6aa0;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            color: #4a3520;
+            margin-top: 8px;
+            margin-bottom: 4px;
+        }
+
+        .header .subtitle {
+            font-size: 0.95rem;
+            color: #7a5a3a;
+            font-weight: 300;
+        }
+
+        /* Книга */
+        .book-wrapper {
+            position: relative;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 20px;
+            border: 1px solid #e6dacb;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 8px 25px rgba(100, 70, 30, 0.1);
+            overflow: hidden;
+        }
+
+        .book-image {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            transition: opacity 0.3s ease;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .book-image.fade {
+            opacity: 0;
+        }
+
+        /* Кнопки навигации */
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .nav-btn {
+            background: #b48a62;
+            color: white;
+            border: none;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            font-size: 1.6rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 8px rgba(100, 70, 30, 0.2);
+            flex-shrink: 0;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #9a704a;
+            transform: scale(1.08);
+        }
+
+        .nav-btn:disabled {
+            background: #d5c4b0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Счётчик */
+        .page-counter {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #5a3c1a;
+            background: #e9dbbc;
+            padding: 8px 20px;
+            border-radius: 40px;
+            min-width: 120px;
+        }
+
+        /* Футер */
+        .footer {
+            margin-top: 20px;
+            border-top: 1px solid #e6dacb;
+            padding-top: 15px;
+            text-align: center;
+        }
+
+        .footer .studio-link {
+            color: #4A90D9;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #4A90D9;
+            padding-bottom: 2px;
+        }
+
+        .footer .small-note {
+            display: block;
+            margin-top: 6px;
+            color: #a58d7a;
+            font-size: 0.75rem;
+        }
+
+        @media (max-width: 600px) {
+            .app-container { padding: 15px 12px 20px; border-radius: 32px; }
+            .header h1 { font-size: 1.4rem; }
+            .nav-btn { width: 48px; height: 48px; font-size: 1.3rem; }
+            .page-counter { font-size: 0.9rem; padding: 6px 14px; }
+            .book-wrapper { padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- ШАПКА -->
+        <div class="header">
+            <a href="https://vk.com/ykazateli_of_christ" target="_blank" class="studio-link">
+                🕯️ Библейская студия анимации «Указатели»
+            </a>
+            <h1>📖 Урок "Дело среди дел"</h1>
+            <p class="subtitle">Листайте страницы стрелками или свайпом</p>
+        </div>
+
+        <!-- КНИГА -->
+        <div class="book-wrapper" id="bookWrapper">
+            <img src="page-1.jpg" alt="Страница 1" class="book-image" id="bookImage">
+        </div>
+
+        <!-- НАВИГАЦИЯ -->
+        <div class="nav-buttons">
+            <button class="nav-btn" id="prevBtn" onclick="prevPage()" disabled>←</button>
+            <span class="page-counter" id="pageCounter">1 / 8</span>
+            <button class="nav-btn" id="nextBtn" onclick="nextPage()">→</button>
+        </div>
+
+        <!-- ФУТЕР -->
+        <div class="footer">
+            <a href="https://vk.com/ykazateli_of_christ" target="_blank" class="studio-link">
+                🕯️ Изучайте Писание вместе с «Указателями»
+            </a>
+            <span class="small-note">Листайте страницы</span>
+        </div>
+    </div>
+
+    <script>
+        // ============ НАСТРОЙКИ ============
+        const TOTAL_PAGES = 8;
+        const IMAGE_PREFIX = 'page-';
+        const IMAGE_EXT = '.jpg';
+
+        let currentPage = 1;
+
+        const bookImage = document.getElementById('bookImage');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const pageCounter = document.getElementById('pageCounter');
+
+        // ============ ОБНОВЛЕНИЕ СТРАНИЦЫ ============
+        function updatePage() {
+            // Плавное исчезновение
+            bookImage.classList.add('fade');
+
+            setTimeout(() => {
+                bookImage.src = IMAGE_PREFIX + currentPage + IMAGE_EXT;
+                bookImage.alt = 'Страница ' + currentPage;
+                bookImage.classList.remove('fade');
+
+                // Обновляем счётчик
+                pageCounter.textContent = currentPage + ' / ' + TOTAL_PAGES;
+
+                // Блокируем кнопки на краях
+                prevBtn.disabled = (currentPage === 1);
+                nextBtn.disabled = (currentPage === TOTAL_PAGES);
+            }, 200);
+        }
+
+        // ============ НАВИГАЦИЯ ============
+        function nextPage() {
+            if (currentPage < TOTAL_PAGES) {
+                currentPage++;
+                updatePage();
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                updatePage();
+            }
+        }
+
+        // ============ КЛАВИАТУРА ============
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight') nextPage();
+            if (e.key === 'ArrowLeft') prevPage();
+        });
+
+        // ============ СВАЙП НА ТЕЛЕФОНЕ ============
+        let touchStartX = 0;
+        let touchEndX = 0;
+        const bookWrapper = document.getElementById('bookWrapper');
+
+        bookWrapper.addEventListener('touchstart', function(e) {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        bookWrapper.addEventListener('touchend', function(e) {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }, { passive: true });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchEndX - touchStartX;
+
+            if (diff < -swipeThreshold) {
+                // Свайп влево — следующая страница
+                nextPage();
+            } else if (diff > swipeThreshold) {
+                // Свайп вправо — предыдущая страница
+                prevPage();
+            }
+        }
+
+        // ============ ИНИЦИАЛИЗАЦИЯ ============
+        updatePage();
+    </script>
+</body>
+</html>
